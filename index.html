@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1班学生保护协会</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #1a1a2e; color: #eee; min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden; 
+        }
+        
+        /* --- 密码门样式 --- */
+        #gate {
+            text-align: center; padding: 2rem;
+            background: #16213e; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s; z-index: 10;
+        }
+        #gate h2 { margin-bottom: 1rem; font-size: 1.5rem; }
+        #gate input {
+            padding: 10px 16px; font-size: 1rem; border: 2px solid #0f3460;
+            border-radius: 8px; background: #1a1a2e; color: #fff; outline: none;
+            width: 200px; text-align: center; transition: border-color 0.2s;
+        }
+        #gate input:focus { border-color: #e94560; }
+        #gate button {
+            margin-top: 1rem; padding: 10px 32px; font-size: 1rem;
+            background: #e94560; color: #fff; border: none; border-radius: 8px;
+            cursor: pointer; transition: background 0.2s;
+        }
+        #gate button:hover { background: #c73652; }
+        #gate .error { color: #e94560; margin-top: 0.8rem; font-size: 0.9rem; min-height: 1.3em; }
+
+        /* --- 内容区样式 --- */
+        #content { 
+            display: none; max-width: 600px; width: 90%; padding: 2rem 0; opacity: 0; 
+        }
+        #content h1 { text-align: center; margin-bottom: 2rem; font-size: 2rem; }
+        
+        /* 基础卡片 */
+        .link-card {
+            display: block; padding: 1.2rem 1.5rem; margin-bottom: 1rem;
+            background: #16213e; border-radius: 10px; text-decoration: none;
+            color: #eee; transition: transform 0.2s, background 0.2s;
+            border-left: 4px solid #e94560; width: 100%; font: inherit; cursor: pointer;
+            border-top: none; border-right: none; border-bottom: none;
+        }
+        .link-card:hover { transform: translateX(6px); background: #1a2744; }
+        .link-card .title { font-size: 1.1rem; font-weight: 600; }
+        .link-card .desc { font-size: 0.85rem; color: #aaa; margin-top: 4px; }
+
+        /* --- 动画定义 --- */
+        @keyframes fadeOutUp {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-30px); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-12px); }
+            20%, 40%, 60%, 80% { transform: translateX(12px); }
+        }
+
+        .animate-out { animation: fadeOutUp 0.6s ease forwards; }
+        .animate-in { animation: fadeInUp 0.8s ease forwards; }
+        .shake-error { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        .shake-error input { border-color: #e94560 !important; }
+    </style>
+</head>
+<body>
+    <!-- 密码验证层 -->
+    <div id="gate">
+        <h2>🔐 请输入访问密码</h2>
+        <input type="password" id="pwdInput" placeholder="输入密码" autocomplete="off">
+        <br>
+        <button id="enterBtn">进入</button>
+        <div class="error" id="errMsg"></div>
+    </div>
+
+    <!-- 主内容层 -->
+    <div id="content">
+        <h1>Zachary为你准备好链接</h1>
+        
+        <a class="link-card" href="https://afdian.com/p/0164034c016c11ebafcb52540025c377" target="_blank" rel="noopener noreferrer">
+            <div class="title">⛏️ PCL2</div>
+            <div class="desc">Plain Craft Launcher 2 官方网站</div>
+        </a>
+        
+        <a class="link-card" href="https://modrinth.com/discover/mods" target="_blank" rel="noopener noreferrer">
+            <div class="title">🟢 Modrinth</div>
+            <div class="desc">开源 Minecraft Mod 平台</div>
+        </a>
+
+        <button type="button" class="link-card" style="cursor: default;">
+            <div class="title">更多功能敬请期待</div>
+            <div class="desc">Zachary正在努力研发中...</div>
+        </button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const PASSWORD = '1234';
+            const gate = document.getElementById('gate');
+            const content = document.getElementById('content');
+            const pwdInput = document.getElementById('pwdInput');
+            const errMsg = document.getElementById('errMsg');
+            const enterBtn = document.getElementById('enterBtn');
+
+            function checkPwd() {
+                if (pwdInput.value === PASSWORD) {
+                    gate.classList.remove('shake-error');
+                    gate.classList.add('animate-out');
+                    errMsg.textContent = '';
+                    
+                    gate.addEventListener('animationend', function() {
+                        gate.style.display = 'none';
+                        content.style.display = 'block';
+                        requestAnimationFrame(() => content.classList.add('animate-in'));
+                        sessionStorage.setItem('authenticated', 'true');
+                    }, { once: true });
+                } else {
+                    errMsg.textContent = '❌ 密码错误，请重试';
+                    pwdInput.value = '';
+                    pwdInput.focus();
+                    gate.classList.remove('shake-error');
+                    void gate.offsetWidth;
+                    gate.classList.add('shake-error');
+                }
+            }
+
+            enterBtn.addEventListener('click', checkPwd);
+            pwdInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') checkPwd();
+            });
+
+            if (sessionStorage.getItem('authenticated') === 'true') {
+                gate.style.display = 'none';
+                content.style.display = 'block';
+                content.classList.add('animate-in');
+            }
+        });
+    </script>
+</body>
+</html>
